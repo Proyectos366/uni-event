@@ -7,7 +7,10 @@
 */
 
 import { prisma } from "@/config/prisma"; // Cliente Prisma para interactuar con la base de datos
-import { respuestasAlFront } from "@/libs/respuestasAlFront"; // Utilidad para generar respuestas HTTP estandarizadas
+import {
+  respuestasAlFront,
+  respuestasAlFrontBinaria,
+} from "@/libs/respuestasAlFront"; // Utilidad para generar respuestas HTTP estandarizadas
 import validarConsultarTodosUsuarios from "@/services/usuarios/validarConsultarTodosUsuarios"; // Servicio para validar la consulta
 
 /**
@@ -35,35 +38,10 @@ export async function GET() {
     }
 
     // 3. Consulta todos los usuarios, excluyendo correos específicos
-    const todosUsuarios = await prisma.usuario.findMany({
-      where: {
-        correo: {
-          not: {
-            in: [validaciones.correo, "carlosjperazab@gmail.com"],
-          },
-        },
-      },
-      orderBy: {
-        nombre: "asc",
-      },
-      select: {
-        id: true,
-        cedula: true,
-        correo: true,
-        nombre: true,
-        apellido: true,
-        borrado: true,
-        validado: true,
-        createdAt: true,
-        id_rol: true,
-        roles: {
-          select: { id: true, nombre: true },
-        },
-        MiembrosDepartamentos: {
-          select: { id: true, nombre: true, descripcion: true },
-        },
-      },
-    });
+    const todosUsuarios = await todosUsuarios([
+      validaciones.correo,
+      "carlosjperazab@gmail.com",
+    ]);
 
     // 4. Verifica si se obtuvieron resultados válidos
     if (!todosUsuarios) {

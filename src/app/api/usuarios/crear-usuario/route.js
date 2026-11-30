@@ -8,8 +8,13 @@
 
 // Cliente Prisma para interactuar con la base de datos
 import { prisma } from "@/config/prisma";
+
 import { respuestasAlFront } from "@/libs/respuestasAlFront"; // Utilidad para generar respuestas HTTP estandarizadas
 import registrarEventoSeguro from "@/libs/trigget"; // Servicio para registrar eventos de auditoría
+
+import { crearUsuarioPrisma } from "@/queries/usuarios/crearUsuarioPrisma"; // Query para crear un nuevo usuario en la base de datos
+import { datosBasicosUsuario } from "@/queries/usuarios/datosUsuarioPrisma"; // Query para obtener los datos básicos de un usuario por cédula
+
 import vCrearUsuario from "@/services/usuarios/vCrearUsuario"; // Servicio para validar los datos del nuevo usuario
 
 /**
@@ -51,49 +56,17 @@ export async function POST(request) {
     }
 
     // 4. Ejecuta transacción: crea el usuario y consulta su perfil con sus relaciones comunitarias
-    const [nuevoUsuario, usuarioCompleto] = await prisma.$transaction([
-      prisma.usuario.create({
-        data: {
-          cedula: validaciones.cedula,
-          nombre: validaciones.nombre,
-          nombreDos: validaciones.nombreDos,
-          apellido: validaciones.apellido,
-          apellidoDos: validaciones.apellidoDos,
-          f_n: validaciones.f_n,
-          genero: true,
-          nacionalidad: validaciones.nacionalidad,
-          telefono: validaciones.telefono,
-          correo: validaciones.correo,
-          token: validaciones.token,
-          clave: validaciones.claveEncriptada,
-          roles: { connect: { id: validaciones.rolId } },
-        },
-      }),
+    const [nuevoUsuario, usuarioCompleto] = await prisma.$transaction(
+      async (tx) => {
+        const nuevo = await crearUsuarioPrisma(validaciones, tx);
 
-      prisma.usuario.findFirst({
-        where: {
-          cedula: validaciones.cedula,
-        },
-        select: {
-          id: true,
-          cedula: true,
-          nombre: true,
-          nombreDos: true,
-          apellido: true,
-          apellidoDos: true,
-          f_n: true,
-          genero: true,
-          telefono: true,
-          correo: true,
-          borrado: true,
-          estatus: true,
-          createdAt: true,
-          roles: {
-            select: { id: true, nombre: true },
-          },
-        },
-      }),
-    ]);
+        const completo = await datosBasicosUsuario(
+          { cedula: validaciones.cedula },
+          tx,
+        );
+        return [nuevo, completo];
+      },
+    );
 
     // 5. Si no se crea el usuario, registra el error y retorna error 400
     if (!nuevoUsuario) {
@@ -152,3 +125,49 @@ export async function POST(request) {
     return respuestasAlFront("error", "Error interno crear usuario", {}, 500);
   }
 }
+
+/** 
+const [nuevoUsuario, usuarioCompleto] = await prisma.$transaction([
+  prisma.usuario.create({
+    data: {
+      cedula: validaciones.cedula,
+      nombre: validaciones.nombre,
+      nombreDos: validaciones.nombreDos,
+      apellido: validaciones.apellido,
+      apellidoDos: validaciones.apellidoDos,
+      f_n: validaciones.f_n,
+      genero: true,
+      nacionalidad: validaciones.nacionalidad,
+      telefono: validaciones.telefono,
+      correo: validaciones.correo,
+      token: validaciones.token,
+      clave: validaciones.claveEncriptada,
+      roles: { connect: { id: validaciones.rolId } },
+    },
+  }),
+
+  prisma.usuario.findFirst({
+    where: {
+      cedula: validaciones.cedula,
+    },
+    select: {
+      id: true,
+      cedula: true,
+      nombre: true,
+      nombreDos: true,
+      apellido: true,
+      apellidoDos: true,
+      f_n: true,
+      genero: true,
+      telefono: true,
+      correo: true,
+      borrado: true,
+      estatus: true,
+      createdAt: true,
+      roles: {
+        select: { id: true, nombre: true },
+      },
+    },
+  }),
+]);
+*/
