@@ -66,6 +66,11 @@ export default function LoginPage() {
           <form onSubmit={enviar} className="space-y-5">
             <InputEmail value={datos.email} onChange={cambiar} required />
             <InputPassword value={datos.password} onChange={cambiar} required />
+            <div className="-mt-2 text-right">
+              <Link href="/recuperar-clave" className="text-sm font-bold text-unievents-teal hover:underline">
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </div>
 
             {error && (
               <p

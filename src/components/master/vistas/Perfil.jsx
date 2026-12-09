@@ -37,7 +37,7 @@ function Panel({ titulo, subtitulo, children }) {
 
 // Perfil del master. Nombre, cédula y correo vienen de la sesión (datos reales).
 // El guardado y el cambio de contraseña son una simulación: el back aún no tiene endpoints de perfil.
-export default function Perfil({ perfil }) {
+export default function Perfil({ perfil, rol = "Master" }) {
   const [datos, setDatos] = useState({ nombre: perfil.nombre, nombreDos: perfil.nombreDos, apellido: perfil.apellido, apellidoDos: perfil.apellidoDos, telefono: perfil.telefono });
   const [nombreMostrado, setNombreMostrado] = useState(nombreCompleto(perfil));
   const [errDatos, setErrDatos] = useState({});
@@ -104,7 +104,7 @@ export default function Perfil({ perfil }) {
             <p className="text-sm font-semibold text-teal-50/90">{perfil.correo}</p>
             <div className="flex flex-wrap justify-center gap-2.5 pt-1 sm:justify-start">
               <span className="rounded-lg border border-slate-700/30 bg-slate-800/80 px-3 py-1 text-[10px] font-black uppercase tracking-wider">Cédula {perfil.nacionalidad ? "V" : "E"}-{perfil.cedula}</span>
-              <span className="rounded-lg bg-unievents-gold px-3 py-1 text-[10px] font-black uppercase tracking-wider text-unievents-dark">Master</span>
+              <span className="rounded-lg bg-unievents-gold px-3 py-1 text-[10px] font-black uppercase tracking-wider text-unievents-dark">{rol}</span>
             </div>
           </div>
         </div>

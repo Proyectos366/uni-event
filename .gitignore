@@ -48,3 +48,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# documentos y diagramas de la tesis (no van al repositorio)
+/docs/
+*.docx
+*.doc
+*.pptx
+*.xlsx
+*.pdf
+
+# graphify
+/graphify-out/

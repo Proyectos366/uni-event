@@ -12,7 +12,7 @@ const GRUPOS = [
 ];
 
 // Barra lateral del master (mismo lenguaje visual que la del estudiante, con su propio menú).
-export default function SidebarMaster({ activeTab, onTabChange, onLogout, isMobileOpen, onMobileClose }) {
+export default function SidebarMaster({ grupos = GRUPOS, activeTab, onTabChange, onLogout, isMobileOpen, onMobileClose }) {
   return (
     <>
       {isMobileOpen && <div onClick={onMobileClose} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden animate-in fade-in duration-200" />}
@@ -34,7 +34,7 @@ export default function SidebarMaster({ activeTab, onTabChange, onLogout, isMobi
           </div>
 
           <nav className="flex flex-col gap-1.5">
-            {GRUPOS.map((g) => (
+            {grupos.map((g) => (
               <div key={g.titulo} className="flex flex-col gap-1.5">
                 <p className="px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-teal-300/70">{g.titulo}</p>
                 {g.items.map((it) => {
