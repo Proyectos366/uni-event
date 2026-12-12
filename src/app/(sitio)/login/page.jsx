@@ -23,7 +23,7 @@ export default function LoginPage() {
     setError("");
     setCargando(true);
     try {
-      // Contrato del back: POST /api/login { correo, clave } -> { status, message, redirect }
+      // Contrato del back: POST /api/login/iniciar-sesion { correo, clave } -> { status, message, redirect }
       const res = await fetch("/api/login/iniciar-sesion", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -66,6 +66,11 @@ export default function LoginPage() {
           <form onSubmit={enviar} className="space-y-5">
             <InputEmail value={datos.email} onChange={cambiar} required />
             <InputPassword value={datos.password} onChange={cambiar} required />
+            <div className="-mt-2 text-right">
+              <Link href="/recuperar-clave" className="text-sm font-bold text-unievents-teal hover:underline">
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </div>
 
             {error && (
               <p
