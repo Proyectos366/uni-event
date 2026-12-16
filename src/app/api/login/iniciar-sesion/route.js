@@ -10,6 +10,8 @@ import { NextResponse } from "next/server"; // Importa la respuesta para Next.js
 
 import { respuestasAlFront } from "@/libs/respuestasAlFront"; // Utilidad para estandarizar las respuestas de la API.
 import registrarEventoSeguro from "@/libs/trigget"; // Función para registrar eventos de seguridad.
+import { prisma } from "@/config/prisma"; // Cliente Prisma para interactuar con la base de datos.
+import obtenerIp from "@/utils/obtenerIp"; // Utilidad para extraer la IP del cliente.
 import nombreToken from "@/constants/nombreToken"; // Utilidad para obtener el nombre del token de autenticación.
 import validarInicioSesion from "@/services/login/validarInicioSesion"; // Servicio para validar el inicio de sesión del usuario.
 
@@ -53,13 +55,25 @@ export async function POST(request) {
       tabla: "usuario",
       accion: "EXITO_USUARIO_LOGIN",
       id_objeto: 0,
-      id_usuario: validaciones.id_usuario,
+      id_usuario: validaciones.usuarioId,
       descripcion: "Se obtuvieron los datos de usuario para inicio de sesión",
       datosAntes: null,
       datosDespues: validaciones.datosUsuario,
     });
 
-    // 5. Crea una respuesta JSON con el token y redirección
+    // 5. Guarda la sesión activa en la base de datos
+    await prisma.sesion.create({
+      data: {
+        usuarioId: validaciones.usuarioId,
+        token: validaciones.token,
+        activo: true,
+        ip: String(obtenerIp(request)).split(",")[0].trim(), // Captura la IP
+        device: request.headers.get("user-agent"), // Captura el dispositivo/navegador
+        expiresAt: validaciones.cookie.expires,
+      },
+    });
+
+    // 6. Crea una respuesta JSON con el token y redirección
     const response = NextResponse.json({
       status: "ok",
       message: "Iniciando sesión",
@@ -67,16 +81,12 @@ export async function POST(request) {
       redirect: validaciones.redirect,
     });
 
-    // 6. Configura la cookie con el token
-    response.cookies.set(
-      nombreToken,
-      validaciones.token,
-      validaciones.cookieOption,
-    );
+    // 7. Configura la cookie con el token
+    response.cookies.set(nombreToken, validaciones.token, validaciones.cookie);
 
     return response; // Retorna la respuesta configurada
   } catch (error) {
-    // 7. Manejo de errores inesperados
+    // 8. Manejo de errores inesperados
     console.log(`Error interno al iniciar sesion:`, error);
 
     await registrarEventoSeguro(request, {

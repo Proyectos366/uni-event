@@ -11,6 +11,7 @@ import {
   respuestasAlFront,
   respuestasAlFrontBinaria,
 } from "@/libs/respuestasAlFront"; // Utilidad para generar respuestas HTTP estandarizadas
+import { todosUsuarios } from "@/queries/usuarios/todosUsuariosPrisma";
 import validarConsultarTodosUsuarios from "@/services/usuarios/validarConsultarTodosUsuarios"; // Servicio para validar la consulta
 
 /**
@@ -38,13 +39,13 @@ export async function GET() {
     }
 
     // 3. Consulta todos los usuarios, excluyendo correos específicos
-    const todosUsuarios = await todosUsuarios([
-      validaciones.correo,
-      "carlosjperazab@gmail.com",
-    ]);
+    const allUsuarios = await todosUsuarios(
+      [validaciones.correo, "carlosjperazab@gmail.com"],
+      prisma,
+    );
 
     // 4. Verifica si se obtuvieron resultados válidos
-    if (!todosUsuarios) {
+    if (!allUsuarios) {
       return respuestasAlFront(
         "error",
         "Error, al consultar todos usuarios",
@@ -57,7 +58,7 @@ export async function GET() {
     return respuestasAlFront(
       "ok",
       "Usuarios encontrados",
-      { usuarios: todosUsuarios },
+      { usuarios: allUsuarios },
       200,
     );
   } catch (error) {
@@ -65,11 +66,6 @@ export async function GET() {
     console.log(`Error interno, todos usuarios:`, error);
 
     // Retorna una respuesta de error con un código de estado 500 (Internal Server Error)
-    return respuestasAlFront(
-      "error",
-      "Error interno todos usuarios",
-      {},
-      500,
-    );
+    return respuestasAlFront("error", "Error interno todos usuarios", {}, 500);
   }
 }

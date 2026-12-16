@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "rev": 2,
+  "savedAt": "2026-12-12T17:29:25.091Z",
+  "id": "project-faahc4",
+  "name": "uni-event",
+  "color": "#0a84ff",
+  "viewport": {
+    "x": -233,
+    "y": 15.33331298828125,
+    "zoom": 1
+  },
+  "nodes": [
+    {
+      "id": "term-mxkow7jl-bf5dce1c",
+      "kind": "terminal",
+      "position": {
+        "x": 313,
+        "y": 64.66668701171875
+      },
+      "size": {
+        "width": 640,
+        "height": 440
+      },
+      "title": "Claude Code",
+      "titleAuto": true,
+      "color": "#d97757",
+      "group": null,
+      "tags": [],
+      "cwd": ".",
+      "agentId": "claude"
+    }
+  ],
+  "bridges": [],
+  "ropes": []
+}
